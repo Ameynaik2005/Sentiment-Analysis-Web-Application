@@ -1,0 +1,911 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sentiment Analysis Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf0f5;
+            color: #172b3d;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* LEFT SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: #092c40;
+            color: white;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            padding: 15px 10px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .brand span {
+            color: #20c7a4;
+        }
+
+        .brand small {
+            font-size: 12px;
+            color: #c8d9e5;
+        }
+
+        .tech {
+            margin-top: 35px;
+            padding: 15px;
+            border: 1px solid #557082;
+            border-radius: 10px;
+        }
+
+        .tech h4 {
+            color: #31d6b5;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .tech p {
+            background: #16465c;
+            margin: 9px 0;
+            padding: 12px;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        /* MAIN DASHBOARD */
+
+        .main {
+            flex: 1;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .top h1 {
+            font-size: 32px;
+            color: #123b4d;
+        }
+
+        .top h1 span {
+            color: #0db99d;
+        }
+
+        .task {
+            background: #092c40;
+            color: white;
+            padding: 12px 23px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #527080;
+            margin-bottom: 22px;
+        }
+
+        /* SUMMARY CARDS */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            padding: 20px;
+            border-radius: 13px;
+            color: white;
+            min-height: 125px;
+            box-shadow: 0 4px 12px #00000012;
+        }
+
+        .card h4 {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .green {
+            background: linear-gradient(135deg, #21bd81, #078d70);
+        }
+
+        .teal {
+            background: linear-gradient(135deg, #10b9a7, #087f86);
+        }
+
+        .blue {
+            background: linear-gradient(135deg, #258bc6, #1764a6);
+        }
+
+        .dark {
+            background: linear-gradient(135deg, #147d86, #075568);
+        }
+
+        /* DASHBOARD PANELS */
+
+        .row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #0000000c;
+            min-width: 0;
+        }
+
+        .panel h3 {
+            margin-bottom: 17px;
+            font-size: 18px;
+            color: #193b4c;
+        }
+
+        /* TEXT INPUT */
+
+        textarea {
+            width: 100%;
+            height: 105px;
+            padding: 14px;
+            border: 1px solid #cbd8e3;
+            border-radius: 9px;
+            font-size: 15px;
+            resize: vertical;
+            background: #f4f7fa;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #0db99d;
+        }
+
+        button {
+            background: linear-gradient(90deg, #0ebca6, #079477);
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        .powered {
+            float: right;
+            margin-top: 20px;
+            color: #71818b;
+            font-size: 13px;
+        }
+
+        /* ANALYSIS RESULT */
+
+        .result {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 18px;
+            margin-top: 18px;
+            background: #e2f8ef;
+            border: 1px solid #a8dfc4;
+            border-radius: 10px;
+        }
+
+        .result strong {
+            font-size: 23px;
+        }
+
+        .positive {
+            color: #138b55;
+        }
+
+        .negative {
+            color: #dc4545;
+        }
+
+        .neutral {
+            color: #687582;
+        }
+
+        /* DISTRIBUTION */
+
+        .chart {
+            position: relative;
+            height: 230px;
+        }
+
+        .distribution-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 18px 0;
+            font-weight: bold;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        /* SCORE INDICATORS */
+
+        .metric {
+            margin: 20px 0;
+        }
+
+        .metric-line {
+            height: 11px;
+            background: #e5ebef;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 9px 0;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10bd9e, #287acb);
+            border-radius: 20px;
+        }
+
+        /* HOW IT WORKS */
+
+        .steps {
+            display: flex;
+            justify-content: space-around;
+            gap: 12px;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 100px;
+            padding: 15px 5px;
+        }
+
+        .step-icon {
+            background: #0ca995;
+            color: white;
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            font-size: 23px;
+            margin: auto auto 12px;
+        }
+
+        .step p {
+            font-size: 13px;
+            margin-top: 7px;
+            color: #71818b;
+        }
+
+        /* HISTORY TABLE */
+
+        .history {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history th,
+        .history td {
+            padding: 12px;
+            border-bottom: 1px solid #e6edf1;
+            text-align: left;
+        }
+
+        .history th {
+            color: #527080;
+        }
+
+        .clear {
+            display: inline-block;
+            margin-top: 15px;
+            color: #d34a4a;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media(max-width: 1050px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand {
+                margin-bottom: 10px;
+            }
+
+            .tech {
+                margin-top: 10px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                padding: 15px;
+            }
+
+            .powered {
+                float: none;
+                display: block;
+            }
+        }
+
+        @media(max-width: 450px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .top h1 {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR: NO NAVIGATION BUTTONS -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            ◉ SENTIMENT<br>
+            <span>ANALYSIS</span><br>
+            <small>WEB APPLICATION</small>
+        </div>
+
+        <div class="tech">
+
+            <h4>BUILT WITH</h4>
+
+            <p>🐍 Python</p>
+            <p>Flask</p>
+            <p>TextBlob</p>
+            <p>HTML & CSS</p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main">
+
+        <div class="top">
+
+            <h1>Sentiment <span>Analysis</span></h1>
+
+            <div class="task">
+                Task 2 &nbsp; &lt;/&gt;
+            </div>
+
+        </div>
+
+        <p class="subtitle">
+            Web Application | Analyze the emotion behind text using TextBlob
+        </p>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <section class="cards">
+
+            <div class="card green">
+                <h4>Current Result</h4>
+
+                <h2>
+                    {{ result.sentiment if result else "Awaiting Input" }}
+                </h2>
+
+                <p>Latest sentiment</p>
+            </div>
+
+
+            <div class="card teal">
+                <h4>Polarity Score</h4>
+
+                <h2>
+                    {{ result.polarity if result else "0.00" }}
+                </h2>
+
+                <p>Range: -1.0 to +1.0</p>
+            </div>
+
+
+            <div class="card blue">
+                <h4>Subjectivity</h4>
+
+                <h2>
+                    {{ result.subjectivity if result else "0.00" }}
+                </h2>
+
+                <p>Opinion vs Fact</p>
+            </div>
+
+
+            <div class="card dark">
+                <h4>Total Analyses</h4>
+
+                <h2>{{ total }}</h2>
+
+                <p>Recorded in this session</p>
+            </div>
+
+        </section>
+
+
+        <!-- TEXT INPUT AND DISTRIBUTION -->
+
+        <section class="row">
+
+            <div class="panel">
+
+                <h3>● Enter Your Text</h3>
+
+                <p style="color:#71818b; margin-bottom:12px;">
+                    Type or paste any sentence to analyze.
+                </p>
+
+                <form method="POST">
+
+                    <textarea
+                        name="text"
+                        placeholder="Enter your text here..."
+                        required>{{ user_text }}</textarea>
+
+                    <button type="submit">
+                        ⌕ &nbsp; Analyze Sentiment
+                    </button>
+
+                    <span class="powered">
+                        Powered by TextBlob · Python + Flask
+                    </span>
+
+                </form>
+
+
+                {% if result %}
+
+                <div class="result">
+
+                    <div>
+                        <strong class="{{ result.sentiment|lower }}">
+                            {{ result.sentiment }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <b>Polarity:</b><br>
+                        {{ result.polarity }}
+                    </div>
+
+                    <div>
+                        <b>Subjectivity:</b><br>
+                        {{ result.subjectivity }}
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3>Sentiment Distribution</h3>
+
+                <div class="chart">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+
+                <div class="distribution-item">
+                    <span>
+                        <i class="dot" style="background:#19b77b"></i>
+                        Positive
+                    </span>
+
+                    <span>{{ distribution.Positive }}%</span>
+                </div>
+
+                <div class="distribution-item">
+                    <span>
+                        <i class="dot" style="background:#e34d4d"></i>
+                        Negative
+                    </span>
+
+                    <span>{{ distribution.Negative }}%</span>
+                </div>
+
+                <div class="distribution-item">
+                    <span>
+                        <i class="dot" style="background:#89939c"></i>
+                        Neutral
+                    </span>
+
+                    <span>{{ distribution.Neutral }}%</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SCORES AND WORKFLOW -->
+
+        <section class="row">
+
+            <div class="panel">
+
+                <h3>Polarity & Subjectivity Scores</h3>
+
+                <div class="metric">
+
+                    <b>Polarity</b>
+
+                    <span style="float:right;">
+                        {{ result.polarity if result else "0.00" }}
+                    </span>
+
+                    <div class="metric-line">
+
+                        <div class="metric-fill"
+                            style="width:{{ ((result.polarity + 1) / 2 * 100) if result else 50 }}%">
+                        </div>
+
+                    </div>
+
+                    <small>
+                        -1.0 Negative | 0 Neutral | +1 Positive
+                    </small>
+
+                </div>
+
+
+                <div class="metric">
+
+                    <b>Subjectivity</b>
+
+                    <span style="float:right;">
+                        {{ result.subjectivity if result else "0.00" }}
+                    </span>
+
+                    <div class="metric-line">
+
+                        <div class="metric-fill"
+                            style="width:{{ result.subjectivity * 100 if result else 0 }}%">
+                        </div>
+
+                    </div>
+
+                    <small>
+                        0.0 Objective | 1.0 Subjective
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3>How It Works</h3>
+
+                <div class="steps">
+
+                    <div class="step">
+
+                        <div class="step-icon">▤</div>
+
+                        <b>1. Enter Text</b>
+
+                        <p>Provide your sentence</p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-icon">⚙</div>
+
+                        <b>2. Analyze</b>
+
+                        <p>Process using TextBlob</p>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-icon">▥</div>
+
+                        <b>3. Get Insights</b>
+
+                        <p>View scores and sentiment</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SENTIMENT TREND -->
+
+        <section class="panel" style="margin-bottom:18px;">
+
+            <h3>Sentiment Trend</h3>
+
+            {% if total > 0 %}
+
+            <div class="chart">
+                <canvas id="trendChart"></canvas>
+            </div>
+
+            {% else %}
+
+            <p style="color:#71818b;">
+                Your sentiment trend will appear after you analyze some text.
+            </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- RECENT ANALYSIS HISTORY -->
+
+        <section class="panel">
+
+            <h3>Recent Analysis History</h3>
+
+            {% if history %}
+
+            <table class="history">
+
+                <tr>
+                    <th>Text</th>
+                    <th>Sentiment</th>
+                    <th>Polarity</th>
+                </tr>
+
+                {% for item in history %}
+
+                <tr>
+
+                    <td>{{ item.text[:45] }}</td>
+
+                    <td class="{{ item.sentiment|lower }}">
+                        {{ item.sentiment }}
+                    </td>
+
+                    <td>{{ item.polarity }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+            <a href="/clear" class="clear">
+                Clear Analysis History
+            </a>
+
+            {% else %}
+
+            <p style="color:#71818b;">
+                No analysis performed yet.
+                Enter some text to get started.
+            </p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- CHARTS -->
+
+<script>
+
+    // Sentiment Distribution Chart
+
+    new Chart(document.getElementById("distributionChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: ["Positive", "Negative", "Neutral"],
+
+            datasets: [{
+
+                data: [
+                    {{ distribution.Positive }},
+                    {{ distribution.Negative }},
+                    {{ distribution.Neutral }}
+                ],
+
+                backgroundColor: [
+                    "#19b77b",
+                    "#e34d4d",
+                    "#89939c"
+                ],
+
+                borderWidth: 2
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // Sentiment Trend Chart
+
+    {% if total > 0 %}
+
+    new Chart(document.getElementById("trendChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: {{ labels | tojson }},
+
+            datasets: [
+
+                {
+
+                    label: "Polarity",
+
+                    data: {{ polarity_data | tojson }},
+
+                    borderColor: "#10b99a",
+
+                    backgroundColor: "#10b99a22",
+
+                    fill: true,
+
+                    tension: 0.4
+
+                },
+
+                {
+
+                    label: "Subjectivity",
+
+                    data: {{ subjectivity_data | tojson }},
+
+                    borderColor: "#287acb",
+
+                    backgroundColor: "#287acb22",
+
+                    fill: true,
+
+                    tension: 0.4
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+                    min: -1,
+                    max: 1
+                }
+
+            }
+
+        }
+
+    });
+
+    {% endif %}
+
+</script>
+
+</body>
+</html>
+
+
